@@ -107,21 +107,17 @@ class ProfileSiteTests(unittest.TestCase):
             end = self.body.index("</section>", start)
             return self.body[start:end]
 
-        about = section("about")
-        about_image_column = about.split('<div class="col-lg-6 offset-lg-1">', 1)[0]
-        self.assertLess(about_image_column.index("brain-types.svg"), about_image_column.index('class="profile-pullquote"'))
-        self.assertIn("You're starting in a place of overwhelm.", about_image_column)
-        self.assertIn("<b>That's okay.</b>", about_image_column)
-        self.assertIn('aria-hidden="true"', about_image_column)
-        self.assertEqual(about.count("You're starting in a place of overwhelm."), 2)
+        coaching = section("coaching")
+        coaching_image_column = coaching.split('<div class="col-lg-6 offset-lg-1">', 1)[0]
+        self.assertLess(coaching_image_column.index("portrait-web.jpg"), coaching_image_column.index('class="profile-pullquote"'))
+        self.assertIn("You're starting in a place of overwhelm.", coaching_image_column)
+        self.assertIn("<b>That's okay.</b>", coaching_image_column)
 
-        approach = section("approach")
-        approach_image_column = approach.split('<div class="col-lg-5 offset-lg-1">', 1)[1]
-        self.assertLess(approach_image_column.index("brain-colors_1920.png"), approach_image_column.index('class="profile-pullquote"'))
-        self.assertIn("the mind that made me unique also came with", approach_image_column)
-        self.assertIn("<b><em>untold strengths, which I had been using all along</em></b>", approach_image_column)
-        self.assertIn('aria-hidden="true"', approach_image_column)
-        self.assertEqual(approach.count("the mind that made me unique also came with"), 2)
+        bio = section("bio")
+        bio_image_column = bio.split('<div class="col-lg-5 offset-lg-1">', 1)[1]
+        self.assertLess(bio_image_column.index("portrait-closeup-web.jpg"), bio_image_column.index('class="profile-pullquote"'))
+        self.assertIn("The mind that made me unique also came with <b>untold strengths</b>, which I had been using all along.", bio_image_column)
+        self.assertIn('aria-hidden="true"', bio_image_column)
 
     def test_pullquotes_have_large_legible_typography(self) -> None:
         self.assertIn(".profile-pullquote {", self.css)
@@ -131,6 +127,15 @@ class ProfileSiteTests(unittest.TestCase):
         self.assertIn("border-left: 4px solid var(--profile-rose);", self.css)
         self.assertIn(".profile-section--rose .profile-pullquote", self.css)
 
+    def test_homepage_uses_optimized_portrait_photos(self) -> None:
+        for image in ["portrait-web.jpg", "portrait-closeup-web.jpg"]:
+            self.assertIn(f"/assets/img/{image}", self.body)
+            self.assertTrue((ROOT / "assets/img" / image).is_file())
+        self.assertNotIn("brain-types.svg", self.body)
+        self.assertNotIn("brain-colors_1920.png", self.body)
+        self.assertIn('alt="Tiffany Gibson, smiling outdoors beside a tree."', self.body)
+        self.assertIn('alt="Close-up portrait of Tiffany Gibson smiling outdoors."', self.body)
+
     def test_garden_immersion_uses_direct_image_overlay_and_color_fields(self) -> None:
         self.assertIn(".profile-hero", self.css)
         self.assertIn("linear-gradient(90deg", self.css)
@@ -138,7 +143,7 @@ class ProfileSiteTests(unittest.TestCase):
         self.assertIn('url("/assets/img/brain-ribbons.jpg")', self.css)
         for section_class in ["profile-section--coastal", "profile-section--rose"]:
             self.assertIn(section_class, self.body)
-        for image in ["brain-types.svg", "brain-colors_1920.png"]:
+        for image in ["portrait-web.jpg", "portrait-closeup-web.jpg"]:
             self.assertIn(image, self.body)
             self.assertTrue((ROOT / "assets/img" / image).is_file())
 
@@ -154,15 +159,21 @@ class ProfileSiteTests(unittest.TestCase):
             'hero_eyebrow: "Neurodiversity family coaching"',
             'hero_line_one: "Different & thriving"',
             'hero_copy: "Compassionate, practical support for families navigating life with a neurodivergent child."',
-            'hero_button_text: "Explore coaching"',
-            'hero_button_href: "#coaching"',
+            'hero_button_text: "Book a free 30-minute introductory session"',
+            'hero_button_href: "#"',
         ]:
             self.assertIn(expected, self.front_matter)
 
     def test_top_navbar_matches_garden_immersion(self) -> None:
         self.assertIn('navbar-col: "#4D7166"', self.config)
         self.assertIn('navbar-text-col: "#E8F0EC"', self.config)
-        for link in ['About: "/#about"', 'Coaching: "/#coaching"', 'Compare: "/design-versions/"']:
+        for link in [
+            'Coaching: "/#coaching"',
+            'Book a session: "/#book"',
+            'Topics: "/#topics"',
+            'About Me: "/#bio"',
+            'FAQ: "/#faq"',
+        ]:
             self.assertIn(link, self.config)
         self.assertIn(".navbar-custom.fixed-top", self.css)
         self.assertIn("background-color: var(--profile-garden)", self.css)
@@ -195,18 +206,17 @@ class ProfileSiteTests(unittest.TestCase):
             end = self.body.index("</section>", start)
             return self.body[start:end]
 
-        about = section("about")
-        self.assertLess(about.index("brain-types.svg"), about.index("Coaching"))
-        self.assertLess(about.index("brain-types.svg"), about.index('class="profile-pullquote"'))
         coaching = section("coaching")
-        self.assertLess(coaching.index("Book an appointment"), coaching.index("profile-service-panel panel"))
-        self.assertEqual(coaching.count('class="profile-service-panel panel"'), 3)
-        who = section("who-i-support")
-        self.assertLess(who.index("Topics"), who.index("child-brain-puzzle_1920.png"))
-        self.assertIn("child-brain-puzzle_1920.png", who)
-        approach = section("approach")
-        self.assertLess(approach.index("Tiffany"), approach.index("brain-colors_1920.png"))
-        self.assertLess(approach.index("brain-colors_1920.png"), approach.index('class="profile-pullquote"'))
+        self.assertLess(coaching.index("portrait-web.jpg"), coaching.index("Coaching"))
+        self.assertLess(coaching.index("portrait-web.jpg"), coaching.index('class="profile-pullquote"'))
+        book = section("book")
+        self.assertLess(book.index("Book an appointment"), book.index("profile-service-panel panel"))
+        self.assertEqual(book.count('class="profile-service-panel panel"'), 3)
+        topics = section("topics")
+        self.assertLess(topics.index("Topics"), topics.index("child-brain-puzzle_1920.png"))
+        bio = section("bio")
+        self.assertLess(bio.index("Tiffany"), bio.index("portrait-closeup-web.jpg"))
+        self.assertLess(bio.index("portrait-closeup-web.jpg"), bio.index('class="profile-pullquote"'))
 
     def test_services_use_the_rose_opening_panel_shape(self) -> None:
         self.assertEqual(self.body.count('class="profile-service-panel panel"'), 3)
@@ -218,7 +228,7 @@ class ProfileSiteTests(unittest.TestCase):
     def test_profile_sections_follow_current_page_order(self) -> None:
         self.assertEqual(
             self.markup.section_ids,
-            ["about", "coaching", "who-i-support", "approach", "faq"],
+            ["coaching", "book", "topics", "bio", "faq"],
         )
         for heading in [
             "Coaching",
