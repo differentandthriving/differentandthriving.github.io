@@ -153,8 +153,8 @@ h1, h2, h3 { font-family: Georgia, serif; font-weight: 500; line-height: 1.08; }
 .profile-art {
   display: block;
   width: 100%;
-  max-height: 360px;
   object-fit: contain;
+  border-radius: 0 2rem 0 2rem;
 }
 .profile-art--small {
   max-height: 220px;

@@ -119,6 +119,14 @@ class ProfileSiteTests(unittest.TestCase):
         self.assertIn("The mind that made me unique also came with <b>untold strengths</b>, which I had been using all along.", bio_image_column)
         self.assertIn('aria-hidden="true"', bio_image_column)
 
+    def test_profile_art_fills_column_and_uses_panel_corners(self) -> None:
+        match = re.search(r"\.profile-art\s*\{([^}]*)\}", self.css)
+        self.assertIsNotNone(match, "Define a base profile-art rule")
+        style = match.group(1)
+        self.assertIn("width: 100%;", style)
+        self.assertNotIn("max-height", style)
+        self.assertIn("border-radius: 0 2rem 0 2rem;", style)
+
     def test_pullquotes_have_large_legible_typography(self) -> None:
         self.assertIn(".profile-pullquote {", self.css)
         self.assertIn(".profile-section .profile-pullquote p {", self.css)
