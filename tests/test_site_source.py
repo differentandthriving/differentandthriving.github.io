@@ -119,13 +119,17 @@ class ProfileSiteTests(unittest.TestCase):
         self.assertIn("The mind that made me unique also came with <b>untold strengths</b>, which I had been using all along.", bio_image_column)
         self.assertIn('aria-hidden="true"', bio_image_column)
 
-    def test_profile_art_fills_column_and_uses_panel_corners(self) -> None:
-        match = re.search(r"\.profile-art\s*\{([^}]*)\}", self.css)
-        self.assertIsNotNone(match, "Define a base profile-art rule")
-        style = match.group(1)
-        self.assertIn("width: 100%;", style)
-        self.assertNotIn("max-height", style)
-        self.assertIn("border-radius: 0 2rem 0 2rem;", style)
+    def test_profile_art_rounding_is_opt_in(self) -> None:
+        base = re.search(r"\.profile-art\s*\{([^}]*)\}", self.css)
+        rounded = re.search(r"\.profile-art--rounded\s*\{([^}]*)\}", self.css)
+        self.assertIsNotNone(base, "Define a base profile-art rule")
+        self.assertIsNotNone(rounded, "Define a rounded-image modifier")
+        self.assertIn("width: 100%;", base.group(1))
+        self.assertNotIn("max-height", base.group(1))
+        self.assertNotIn("border-radius", base.group(1))
+        self.assertIn("border-radius: 0 2rem 0 2rem;", rounded.group(1))
+        self.assertIn('class="profile-art" src="/assets/img/portrait-web.jpg"', self.body)
+        self.assertIn('class="img-fluid profile-art profile-art--rounded" src="/assets/img/portrait-closeup-web.jpg"', self.body)
 
     def test_pullquotes_have_large_legible_typography(self) -> None:
         self.assertIn(".profile-pullquote {", self.css)

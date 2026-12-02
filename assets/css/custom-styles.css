@@ -154,8 +154,8 @@ h1, h2, h3 { font-family: Georgia, serif; font-weight: 500; line-height: 1.08; }
   display: block;
   width: 100%;
   object-fit: contain;
-  border-radius: 0 2rem 0 2rem;
 }
+.profile-art--rounded { border-radius: 0 2rem 0 2rem; }
 .profile-art--small {
   max-height: 220px;
   margin-top: 1.5rem;
